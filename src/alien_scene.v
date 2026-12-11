@@ -2,9 +2,10 @@
 // Original 8x8 sprites, scaled by four. A 512-frame automatic arcade loop.
 `default_nettype none
 module alien_scene (
-    input wire [9:0] x, y,
-    input wire [8:0] frame,
-    input wire active,
+    input wire clk, rst_n,
+    input wire [9:0] x_in, y_in,
+    input wire [8:0] frame_in,
+    input wire active_in,
     output reg [5:0] rgb
 );
     function [7:0] alien_row;
@@ -96,10 +97,37 @@ module alien_scene (
             endcase
         end
     endfunction
-    wire [6:0] march = frame[8:2];
+    // Stage 1: calculate frame geometry in parallel with delaying the pixel.
+    // Stage 2 (below): relative coordinates, sprite lookup and colour priority.
+    // The top-level register then drives colour and matching delayed syncs.
+    wire [6:0] march = frame_in[8:2];
     wire [5:0] march_x = march[6] ? ~march[5:0] : march[5:0];
-    wire [9:0] formation_x = 10'd64 + {4'b0,march_x};
-    wire [9:0] formation_y = 10'd56 + {5'b0,frame[8:7],3'b0};
+    wire [9:0] formation_x_c = 10'd64 + {4'b0,march_x};
+    wire [9:0] formation_y_c = 10'd56 + {5'b0,frame_in[8:7],3'b0};
+    wire [5:0] shot_c = frame_in[5:0];
+    wire [2:0] target_column_c = {1'b0,(frame_in[8]?~frame_in[7:6]:frame_in[7:6])}+3'd1;
+    wire [2:0] next_shot = frame_in[8:6]+3'd1;
+    wire [2:0] next_column = {1'b0,(next_shot[2]?~next_shot[1:0]:next_shot[1:0])}+3'd1;
+    wire [9:0] target_x_c = formation_x_c+{1'b0,target_column_c,6'b0}+10'd16;
+    wire [9:0] glide = {4'b0,shot_c[3:0],2'b0};
+    wire [9:0] ship_x_c = shot_c<48 ? target_x_c :
+        next_column>target_column_c ? target_x_c+glide :
+        next_column<target_column_c ? target_x_c-glide : target_x_c;
+    wire [9:0] shot_distance = {3'b0,shot_c[4:0],2'b0}+{4'b0,shot_c[4:0],1'b0};
+    wire [9:0] laser_y_c = formation_y_c+10'd312-shot_distance;
+    reg [9:0] x,y,formation_x,formation_y,target_x,ship_x,laser_y;
+    reg [8:0] frame;
+    reg active;
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            x<=0; y<=0; frame<=0; active<=0;
+            formation_x<=0; formation_y<=0; target_x<=0; ship_x<=0; laser_y<=0;
+        end else begin
+            x<=x_in; y<=y_in; frame<=frame_in; active<=active_in;
+            formation_x<=formation_x_c; formation_y<=formation_y_c;
+            target_x<=target_x_c; ship_x<=ship_x_c; laser_y<=laser_y_c;
+        end
+    end
     wire [9:0] fx = x-formation_x, fy = y-formation_y;
     wire in_cell = fx<448 && fy<192 && !fx[5] && !fy[5];
     wire [2:0] column = fx[8:6];
@@ -107,13 +135,6 @@ module alien_scene (
     wire [7:0] alien_bits = alien_row(row,frame[4],fy[4:2]);
     wire [5:0] shot = frame[5:0];
     wire [2:0] target_column = {1'b0,(frame[8]?~frame[7:6]:frame[7:6])}+3'd1;
-    wire [2:0] next_shot = frame[8:6]+3'd1;
-    wire [2:0] next_column = {1'b0,(next_shot[2]?~next_shot[1:0]:next_shot[1:0])}+3'd1;
-    wire [9:0] target_x = formation_x+{1'b0,target_column,6'b0}+10'd16;
-    wire [9:0] glide = {4'b0,shot[3:0],2'b0};
-    wire [9:0] ship_x = shot<48 ? target_x :
-        next_column>target_column ? target_x+glide :
-        next_column<target_column ? target_x-glide : target_x;
     wire target_cell = row==2 && column==target_column;
     wire alien_on = in_cell && alien_bits[~fx[4:2]] && !(target_cell && shot>=29);
     wire [7:0] burst_bits = explosion_row(frame[1],fy[4:2]);
@@ -124,8 +145,6 @@ module alien_scene (
     wire ship_on = sx<32 && sy<32 && ship_bits[~sx[4:2]];
     wire cockpit = sx>=12 && sx<20 && sy>=8 && sy<20;
     wire engine_on = x>=ship_x-10'd4 && x<ship_x+10'd4 && sy>=32 && sy<(frame[1]?40:36);
-    wire [9:0] shot_distance = {3'b0,shot[4:0],2'b0}+{4'b0,shot[4:0],1'b0};
-    wire [9:0] laser_y = formation_y+10'd312-shot_distance;
     wire laser_on = shot<29 && x>=target_x-10'd1 && x<=target_x+10'd1 && y>=laser_y && y<laser_y+10'd10;
     wire [8:0] star_y = y[8:0]+{2'b0,frame[8:2]};
     wire [4:0] cx=x[8:4], cy=star_y[8:4];

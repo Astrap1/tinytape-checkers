@@ -17,17 +17,23 @@ module tt_um_astrap1_tinytape_checkers (
             frame_counter <= frame_counter + 9'd1;
     end
     wire [5:0] rgb;
-    alien_scene scene (.x(pix_x), .y(pix_y), .frame(frame_counter),
-                       .active(video_active), .rgb(rgb));
+    alien_scene scene (.clk(clk), .rst_n(rst_n),
+                       .x_in(pix_x), .y_in(pix_y), .frame_in(frame_counter),
+                       .active_in(video_active), .rgb(rgb));
     wire [1:0] red = rgb[5:4], green = rgb[3:2], blue = rgb[1:0];
     // Register colour and sync together: the complete VGA stream is delayed
-    // by one pixel clock. This gives the renderer a full cycle to settle and
-    // prevents intermediate combinational values from reaching the VGA DAC.
+    // by two pixel clocks. Two renderer stages each have a full cycle to settle,
+    // preventing intermediate combinational values from reaching the VGA DAC.
+    reg hsync_d, vsync_d;
+    always @(posedge clk) begin
+        if (!rst_n) begin hsync_d<=1; vsync_d<=1; end
+        else begin hsync_d<=hsync; vsync_d<=vsync; end
+    end
     reg [7:0] video_out;
     always @(posedge clk) begin
         if (!rst_n) video_out <= 8'h88;
-        else video_out <= {hsync, blue[0], green[0], red[0],
-                           vsync, blue[1], green[1], red[1]};
+        else video_out <= {hsync_d, blue[0], green[0], red[0],
+                           vsync_d, blue[1], green[1], red[1]};
     end
     assign uo_out = video_out;
     assign uio_out = 8'b0;

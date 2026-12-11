@@ -18,7 +18,7 @@ async def test_project(dut):
 
     await advance(6)
     dut.rst_n.value = 1
-    await advance(1)  # Matched one-clock pipeline for RGB and both sync signals.
+    await advance(2)  # Matched two-clock pipeline for RGB and both sync signals.
     for frame in range(5):
         # Vary every unused input; the automatic animation must continue unchanged.
         dut.ui_in.value = (0, 255, 85, 170, 195)[frame]
