@@ -8,7 +8,7 @@ lasts about 8.54 seconds; reset restarts it.
 ![A1 Alien Patrol, rendered from the actual Verilog output pins](preview/alien-patrol.png)
 
 - Open `preview/index.html` for the automatic browser animation.
-- [Run the latest Verilog in VGA Playground](https://vga-playground.com/?repo=https%3A%2F%2Fgithub.com%2FAstrap1%2Ftinytape-checkers&ref=main)
+- [Run the latest Verilog in VGA Playground](https://vga-playground.com/?repo=https%3A%2F%2Fgithub.com%2FAstrap1%2Ftinytape-checkers&ref=1cf5a6d955349d4ee982f242211a18d532dc0274)
 - [Explore the latest chip layout in 3D](https://astrap1.github.io/tinytape-checkers/)
 - [Tiny Tapeout project 7763](https://app.tinytapeout.com/projects/7763)
 
@@ -49,14 +49,35 @@ GitHub Actions also builds the physical layout and runs Tiny Tapeout precheck.
 
 ## Manufacturing status
 
-The original checkerboard revision `5e02838ae1e58f9551023554ae44dd4fbf658a27`
-was submitted to GF26g and [merged in shuttle PR #99](https://github.com/TinyTapeout/tinytapeout-gf-26g/pull/99).
-This alien animation is its replacement revision, undergoing verification.
-The existing reservation is one tile and one PCB. Fabrication and delivery are
-not yet complete. No coupon or shipping information is stored in this repository.
+**Submitted to GF26g on 12 December 2026:** A1 Alien Patrol, hardware revision
+`1cf5a6d955349d4ee982f242211a18d532dc0274`, project **7763**.
+[Replacement submission PR #167](https://github.com/TinyTapeout/tinytapeout-gf-26g/pull/167)
+is open for Tiny Tapeout review. It replaces the original checkerboard revision
+merged in [PR #99](https://github.com/TinyTapeout/tinytapeout-gf-26g/pull/99).
+The portal confirmed successful submission. The existing reservation remains
+one tile and one PCB. Fabrication and delivery are pending.
+
+[The submitted hardware's checks](https://github.com/Astrap1/tinytape-checkers/actions/runs/48845787672)
+passed GDS generation, precheck, gate-level simulation and viewer publication.
+RTL and documentation checks also passed. The layout fits one tile at 51.65%
+core utilization, with zero reported DRC, LVS, routing and antenna errors.
+Worst setup slack is **+2.790 ns** and hold slack **+0.189 ns** over the nine
+analysed corners at a 39.72 ns clock constraint. Nominal setup slack is +17.619 ns.
+
+The reports retain non-fatal transition-time (slew) warnings in the slow-process,
+125 C, 3.00 V corner. Nominal 25 C, 3.30 V electrical checks have zero slew,
+capacitance and fanout violations. This workshop design is intended for nominal
+board operation and is not qualified for an extended temperature/voltage range.
+The counter uses dedicated reset pins with synchronized release; the external-pin
+gate-level test passes at its original 40 ns test clock.
+
+GDS SHA-256:
+`98588d3ad76840249d35f1adef733dd31b40ef2f3f4d4261df1e9cdab11ea5ee`.
+No coupon or shipping information is stored in this repository.
 
 The official GF template uses the reusable `ttgf26c` build-tool reference for
-this GF180 flow; it is retained for GF26g. Timing is constrained to 39.72 ns.
+this GF180 flow. Later documentation-only commits do not change the submitted
+hardware revision above.
 
 ## Attribution
 
