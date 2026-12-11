@@ -15,6 +15,7 @@ module checkers_tb;
     initial begin
         repeat(4) @(negedge clk);
         rst_n=1;
+        @(negedge clk); // Colour and sync share a one-clock output pipeline.
         image_file=$fopen("build/alien-patrol.ppm","w");
         $fwrite(image_file,"P3\n640 480\n255\n");
         for(f=0;f<5;f=f+1) begin
@@ -24,7 +25,8 @@ module checkers_tb;
                     #1;
                     if(uo_out[7] !== !(x>=656 && x<752)) $fatal(1,"HSync");
                     if(uo_out[3] !== !(y>=490 && y<492)) $fatal(1,"VSync");
-                    if(dut.frame_counter !== f) $fatal(1,"Frame counter");
+                    if(dut.frame_counter !== f+((x==799 && y==524)?1:0))
+                        $fatal(1,"Frame counter");
                     if(uio_out !== 0 || uio_oe !== 0) $fatal(1,"Unused IO");
                     rgb={uo_out[0],uo_out[4],uo_out[1],uo_out[5],uo_out[2],uo_out[6]};
                     if((x>=640 || y>=480) && rgb !== 0) $fatal(1,"Blanking");

@@ -24,6 +24,8 @@ constant sprite patterns and combinational coordinate logic. There is no
 framebuffer. Animation state changes only at the end of a complete VGA frame.
 All sequential logic uses the pixel clock. Unused inputs have no effect, and
 all bidirectional outputs and output enables are tied low. No audio is used.
+Colour and both sync signals are registered together with one pixel clock of
+latency. This gives the renderer a full clock period and preserves their alignment.
 
 The historical top name `tt_um_astrap1_tinytape_checkers` is kept so this
 animation can be submitted as a revision of the existing project.
