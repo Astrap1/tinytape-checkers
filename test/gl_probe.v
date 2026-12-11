@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
 module gl_probe;
 reg clk=0;always #50 clk=~clk;
-reg rst_n=0;wire[7:0] uo;
-tt_um_astrap1_tinytape_checkers dut(.clk(clk),.rst_n(rst_n),.ena(1'b1),.ui_in(8'b0),.uio_in(8'hff),.uo_out(uo),.uio_out(),.uio_oe(),.VPWR(1'b1),.VGND(1'b0));
+reg rst_n=0;wire[7:0] uo;wire pwr=1'b1,gnd=1'b0;
+tt_um_astrap1_tinytape_checkers dut(.clk(clk),.rst_n(rst_n),.ena(1'b1),.ui_in(8'b0),.uio_in(8'hff),.uo_out(uo),.uio_out(),.uio_oe(),.VPWR(pwr),.VGND(gnd));
 integer i;
 initial begin
 repeat(6) @(negedge clk);#1;rst_n=1;
