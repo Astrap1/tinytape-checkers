@@ -1,0 +1,12 @@
+* Verified in SiliWiz revision e3863bb, 2026-12-11.
+* Educational model only; not a foundry manufacturing model.
+Vdd vdd 0 5
+Vss vss 0 0
+Vin in 0 pulse (0 5 0u 50u 50u 1 1)
+M1000 vdd in vss vss nmos w=11.25u l=2.7u
++ ad=91.125p pd=38.7u as=91.125p ps=38.7u
+C0 in vdd 0.00fF
+.model nmos nmos (vto=1 tox=15n uo=600 cbd=20f cbs=20f gamma=0.37)
+.model pmos pmos (vto=-1 tox=15n uo=230 cbd=20f cbs=20f gamma=0.37)
+.tran 500n 60u
+.end

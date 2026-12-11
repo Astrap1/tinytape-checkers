@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TinyTape Checkers preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111217;color:#f3f3ef;font:16px system-ui,sans-serif;padding:32px}main{max-width:1000px;margin:auto}header{display:flex;align-items:baseline;justify-content:space-between;gap:20px}h1{font-size:30px;margin:0 0 8px}p{color:#babcc7;line-height:1.5}.badge{font-size:12px;letter-spacing:.08em;color:#b7f5a4}.layout{display:grid;grid-template-columns:minmax(0,640px) 250px;gap:24px;margin-top:24px}canvas{width:100%;height:auto;image-rendering:pixelated;border:1px solid #42444e;border-radius:8px;background:black}aside{background:#1c1e25;padding:20px;border-radius:8px}label{display:block;margin:15px 0}select,button{font:inherit;border:1px solid #525561;border-radius:5px;background:#292c35;color:white;padding:8px}select{width:100%;margin-top:5px}button{cursor:pointer;margin:8px 0}small{display:block;color:#b5b8c2;line-height:1.5}input{accent-color:#a0ed89}a{color:#b7f5a4}code{color:#d1edc8}@media(max-width:760px){body{padding:18px}.layout{grid-template-columns:1fr}header{display:block}}
+</style><main>
+<header><div><h1>TinyTape Checkers</h1><p>Your chosen chip design: moving checks, colours you control.</p></div><span class="badge">640 × 480 · VGA</span></header>
+<div class="layout"><section><canvas id="screen" width="640" height="480" aria-label="Animated checkerboard preview"></canvas><p>Motion: 2 pixels across and 1 pixel down per frame, with a repeating 128-frame cycle.</p><small>This browser preview models the graphics equations. The separate Verilog simulation checks the hardware outputs; physical layout checks are still required before manufacture.</small></section>
+<aside><strong>Choose the look</strong>
+<label>Red<select id="red"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3" selected>Full</option></select></label>
+<label>Green<select id="green"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3" selected>Full</option></select></label>
+<label>Blue<select id="blue"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3" selected>Full</option></select></label>
+<label><input id="pause" type="checkbox"> Pause</label><label><input id="reverse" type="checkbox"> Reverse</label>
+<button id="reset">Reset</button><small id="pins"></small><p><a href="../learning/siliwiz/my-nmos.json" download>Download your SiliWiz drawing</a></p></aside></div></main>
+<script>
+const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
+const red=document.getElementById('red'),green=document.getElementById('green'),blue=document.getElementById('blue');
+const pause=document.getElementById('pause'),reverse=document.getElementById('reverse');
+let phase=0,last=0,accum=0;const period=1000/(25175000/800/525);
+function render(){
+ const c=(+red.value<<4)|(+green.value<<2)|+blue.value;
+ const image=ctx.createImageData(640,480);let offset=0;
+ for(let y=0;y<480;y++){for(let x=0;x<640;x+=1){
+  const square=(((x+phase*2)>>6)^((y+phase)>>6))&1;
+  const rgb=square?c:c^42;
+  image.data[offset++]=((rgb>>4)&3)*85;image.data[offset++]=((rgb>>2)&3)*85;image.data[offset++]=(rgb&3)*85;image.data[offset++]=255;
+ }}
+ ctx.putImageData(image,0,0);
+ const inputs=((~c)&63)|(pause.checked?64:0)|(reverse.checked?128:0);
+ document.getElementById('pins').textContent='Switch inputs 7…0: '+inputs.toString(2).padStart(8,'0');
+}
+function tick(t){accum+=Math.min(t-last,100);last=t;let changed=false;
+ while(accum>=period){accum-=period;if(!pause.checked){phase=(phase+(reverse.checked?-1:1)+128)&127;changed=true;}}
+ if(changed)render();requestAnimationFrame(tick);
+}
+for(const control of [red,green,blue,pause,reverse])control.addEventListener('change',render);
+document.getElementById('reset').onclick=()=>{phase=0;red.value=green.value=blue.value='3';pause.checked=reverse.checked=false;render();};
+render();requestAnimationFrame(tick);
+</script></html>
