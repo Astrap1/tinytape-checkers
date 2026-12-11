@@ -26,7 +26,10 @@ jobs:
       - name: Run tests
         run: |
           mkdir -p build
-          iverilog -g2012 -Wall -s checkers_tb -o build/checkers.vvp src/project.v src/hvsync_generator.v test/checkers_tb.v
+          python scripts/scene-vectors.py
+          iverilog -g2012 -Wall -s scene_tb -o build/scene.vvp src/alien_scene.v test/scene_tb.v
+          vvp build/scene.vvp
+          iverilog -g2012 -Wall -s checkers_tb -o build/checkers.vvp src/project.v src/alien_scene.v src/hvsync_generator.v test/checkers_tb.v
           vvp build/checkers.vvp
           cd test
           make clean

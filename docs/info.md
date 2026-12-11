@@ -1,57 +1,61 @@
-# TinyTape Checkers
+# A1 Alien Patrol
 
 ## How it works
 
-TinyTape Checkers generates a 640x480 VGA checkerboard with 64-pixel squares.
-The picture moves two pixels horizontally and one pixel vertically per frame.
-It uses counters and combinational logic rather than a framebuffer.
-All sequential logic uses the pixel clock; animation updates at the end of a frame.
+A1 Alien Patrol is an automatic retro alien arcade animation with original
+pixel art. Three rows of seven aliens march sideways over a moving starfield.
+A ship follows a repeating patrol and fires at one alien at a time. Each shot
+ends with an explosion and a brief gap before the alien returns in the next
+shot cycle. An A1 signature identifies the design. No user controls are needed.
 
-The first six inputs select an inverted six-bit RGB colour. Bits 5:4 control red,
-3:2 green, and 1:0 blue. Each channel has four levels. The other square colour
-is obtained by XORing the colour with binary 101010, so a pattern is visible for
-every colour selection, including all inputs low. Inputs pass through two
-synchronizer registers. The palette is sampled at a frame boundary; simultaneous
-changes to multiple physical switches are not guaranteed to be atomic.
+The 512-frame animation lasts about 8.54 seconds. Alien poses alternate every
+16 frames. The formation moves one pixel every four frames, with small vertical
+steps. A laser/explosion cycle lasts 64 frames; the ship moves towards its next
+target during the last 16 frames. The display resets to the start after frame
+511. This is a fixed repeating animation, with no game state or player input.
 
-Input 6 high pauses movement. Input 7 high reverses movement. These controls take
-effect at frame boundaries after synchronization. The picture can be recoloured
-while paused. All bidirectional outputs and output enables are tied low.
+A pixel clock drives 800 positions per line and 525 lines per frame. The visible
+area is 640x480. Horizontal sync is active low at x=656..751; vertical sync is
+active low at y=490..491. RGB is black throughout blanking. A 25.175 MHz clock
+gives approximately 59.94 frames per second. RGB uses two bits per channel.
 
-Timing uses 800 pixel clocks per line and 525 lines per frame, including blanking.
-Horizontal sync is active low over positions 656 through 751. Vertical sync is
-active low on lines 490 and 491. RGB is black outside the 640x480 visible region.
-A 25.175 MHz clock gives approximately 59.94 frames per second. No audio is used.
+The circuit uses VGA position counters, a nine-bit animation counter, small
+constant sprite patterns and combinational coordinate logic. There is no
+framebuffer. Animation state changes only at the end of a complete VGA frame.
+All sequential logic uses the pixel clock. Unused inputs have no effect, and
+all bidirectional outputs and output enables are tied low. No audio is used.
+
+The historical top name `tt_um_astrap1_tinytape_checkers` is kept so this
+animation can be submitted as a revision of the existing project.
 
 ## How to test
 
 1. Connect a TinyVGA PMOD to the dedicated output pins and attach a VGA monitor.
-2. Select this project on the Tiny Tapeout board and supply a 25.175 MHz clock.
-3. Set all user inputs low and hold rst_n low for at least four clock cycles.
-4. Release reset. A moving white/grey checkerboard should appear.
-5. Change inputs 0 through 5 to recolour it. Each pair controls one colour channel.
-6. Set input 6 high to freeze movement, then low to resume.
-7. Set input 7 high to reverse movement.
+2. Select this project on the Tiny Tapeout development board.
+3. Supply a 25.175 MHz clock and hold rst_n low for at least four clock cycles.
+4. Release reset. Pink, cyan and green alien rows should march across the screen.
+5. Watch the ship automatically fire, show an explosion, and move to its next target.
+6. Allow about nine seconds to see the complete loop. Reset restarts the animation.
 
-The output mapping is uo[0]=R1, uo[1]=G1, uo[2]=B1, uo[3]=VSync,
-uo[4]=R0, uo[5]=G0, uo[6]=B0, uo[7]=HSync. R1/G1/B1 are the more significant bits.
-The six colour controls are inverted: 00 selects full intensity for that channel.
+All user input switches are unused. Output mapping: uo[0]=R1, uo[1]=G1,
+uo[2]=B1, uo[3]=VSync, uo[4]=R0, uo[5]=G0, uo[6]=B0, uo[7]=HSync.
+R1/G1/B1 are the more significant colour bits.
 
-RTL validation includes an independent, output-pin scoreboard that checks every
-pixel in ten full frames, sync pulse lengths, blanking, colour changes, pause,
-reverse, animation wraparound, and reset during a frame. A separate cocotb test
-samples pin-level behaviour and also runs against the gate-level netlist in CI.
-GDS, precheck, timing, LVS and gate-level validation must pass before submission.
+Verification compares millions of scene pixels against an independent Python
+reference, covers all 512 phases, checks five complete frames of VGA timing,
+and checks reset and animation counter wrap. A cocotb external-pin scoreboard
+also runs against the final gate-level netlist. GDS generation, precheck and
+timing checks must pass before the replacement revision is submitted.
 
 ## External hardware
 
 - TinyVGA PMOD
 - VGA monitor
-- Tiny Tapeout development board with suitable clock support
+- Tiny Tapeout development board with 25.175 MHz clock support
 
 ## Credits
 
-Inspired by the Tiny Tapeout VGA Playground Checkers preset and the workshop
-reference at https://github.com/tiffany-heng/tiny-tapeout. The project structure
-and ttgf26c workflow configuration originate from that Apache-2.0 repository.
-The graphics RTL and timing generator in this project are new implementations.
+Build scaffold and GF180 workflow reference:
+https://github.com/tiffany-heng/tiny-tapeout (Apache-2.0).
+The animation, sprites, coordinate renderer and tests were written for this
+project. The graphics evoke the retro alien arcade genre with original art.

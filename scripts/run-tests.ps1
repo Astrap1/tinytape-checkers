@@ -14,7 +14,13 @@ try {
         $taskVvp = (Get-Command vvp -ErrorAction Stop).Source
     }
     New-Item -ItemType Directory -Path build -Force | Out-Null
-    & $taskIverilog -g2012 -Wall -s checkers_tb -o build/checkers.vvp src/project.v src/hvsync_generator.v test/checkers_tb.v
+    & (Join-Path $taskRoot '.venv/Scripts/python.exe') scripts/scene-vectors.py
+    if ($LASTEXITCODE -ne 0) { throw 'Scene reference generation failed' }
+    & $taskIverilog -g2012 -Wall -s scene_tb -o build/scene.vvp src/alien_scene.v test/scene_tb.v
+    if ($LASTEXITCODE -ne 0) { throw 'Scene compilation failed' }
+    & $taskVvp build/scene.vvp
+    if ($LASTEXITCODE -ne 0) { throw 'Scene reference test failed' }
+    & $taskIverilog -g2012 -Wall -s checkers_tb -o build/checkers.vvp src/project.v src/alien_scene.v src/hvsync_generator.v test/checkers_tb.v
     if ($LASTEXITCODE -ne 0) { throw 'Verilog compilation failed' }
     & $taskVvp build/checkers.vvp
     if ($LASTEXITCODE -ne 0) { throw 'RTL simulation failed' }

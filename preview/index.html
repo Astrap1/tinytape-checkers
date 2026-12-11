@@ -1,39 +1,39 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TinyTape Checkers preview</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#111217;color:#f3f3ef;font:16px system-ui,sans-serif;padding:32px}main{max-width:1000px;margin:auto}header{display:flex;align-items:baseline;justify-content:space-between;gap:20px}h1{font-size:30px;margin:0 0 8px}p{color:#babcc7;line-height:1.5}.badge{font-size:12px;letter-spacing:.08em;color:#b7f5a4}.layout{display:grid;grid-template-columns:minmax(0,640px) 250px;gap:24px;margin-top:24px}canvas{width:100%;height:auto;image-rendering:pixelated;border:1px solid #42444e;border-radius:8px;background:black}aside{background:#1c1e25;padding:20px;border-radius:8px}label{display:block;margin:15px 0}select,button{font:inherit;border:1px solid #525561;border-radius:5px;background:#292c35;color:white;padding:8px}select{width:100%;margin-top:5px}button{cursor:pointer;margin:8px 0}small{display:block;color:#b5b8c2;line-height:1.5}input{accent-color:#a0ed89}a{color:#b7f5a4}code{color:#d1edc8}@media(max-width:760px){body{padding:18px}.layout{grid-template-columns:1fr}header{display:block}}
-</style><main>
-<header><div><h1>TinyTape Checkers</h1><p>Your chosen chip design: moving checks, colours you control.</p></div><span class="badge">640 × 480 · VGA</span></header>
-<div class="layout"><section><canvas id="screen" width="640" height="480" aria-label="Animated checkerboard preview"></canvas><p>Motion: 2 pixels left and 1 pixel up per frame, with a repeating 128-frame cycle.</p><small>This browser preview models the graphics equations. The separate Verilog simulation checks the hardware outputs; physical layout checks are still required before manufacture.</small></section>
-<aside><strong>Choose the look</strong>
-<label>Red<select id="red"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3" selected>Full</option></select></label>
-<label>Green<select id="green"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3" selected>Full</option></select></label>
-<label>Blue<select id="blue"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3" selected>Full</option></select></label>
-<label><input id="pause" type="checkbox"> Pause</label><label><input id="reverse" type="checkbox"> Reverse</label>
-<button id="reset">Reset</button><small id="pins"></small><p><a href="../learning/siliwiz/my-nmos.json" download>Download your SiliWiz drawing</a></p></aside></div></main>
+<title>A1 Alien Patrol</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0c1020;color:#f1f4ff;font:16px system-ui,sans-serif;padding:32px}main{max-width:840px;margin:auto}h1{font-size:32px;margin:0 0 8px}p{color:#b9c6dc;line-height:1.6}canvas{display:block;width:100%;max-width:800px;image-rendering:pixelated;border:1px solid #38455d;background:#000}a{color:#83e9e5}small{color:#a8b7cb}</style>
+<main><h1>A1 Alien Patrol</h1><p>A tiny chip. An endless alien arcade.</p>
+<canvas id="screen" width="640" height="480" aria-label="Automatic pixel animation of marching aliens and a patrolling spaceship"></canvas>
+<p>Original pixel aliens march across a scrolling starfield. The ship fires, a target bursts, and the patrol continues. The 512-frame loop runs automatically, with no controls.</p>
+<small>640 × 480 · 64 colours · 59.94 Hz · approximately 8.54 seconds per loop.<br>This browser model is checked against the Verilog renderer at representative animation phases.</small>
+<p><a href="https://github.com/Astrap1/tinytape-checkers">Source and hardware checks</a> · <a href="https://app.tinytapeout.com/projects/7763">Tiny Tapeout project</a></p></main>
 <script>
+const ALIENS=[["00011000", "00111100", "01111110", "11011011", "11111111", "00100100", "01011010", "10000001"], ["01000010", "00100100", "01111110", "10111101", "11111111", "01100110", "01011010", "00100100"], ["00111100", "01111110", "11100111", "10111101", "11111111", "01011010", "10000001", "01000010"]],FEET=[["00100100", "01000010"], ["10000001", "01000010"], ["01000010", "00100100"]],SHIP=["00011000", "00011000", "00111100", "00111100", "01111110", "11111111", "11111111", "11011011"],LOGO=[["00111000", "01101100", "11000110", "11000110", "11111110", "11000110", "11000110", "11000110"], ["00011000", "00111000", "00011000", "00011000", "00011000", "00011000", "00011000", "01111110"]],BURSTS=[["10000001", "01000010", "00100100", "00011000", "00011000", "00100100", "01000010", "10000001"], ["00011000", "01000010", "10100101", "00000000", "00000000", "10100101", "01000010", "00011000"]];
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
-const red=document.getElementById('red'),green=document.getElementById('green'),blue=document.getElementById('blue');
-const pause=document.getElementById('pause'),reverse=document.getElementById('reverse');
-let phase=0,last=0,accum=0;const period=1000/(25175000/800/525);
-function render(){
- const c=(+red.value<<4)|(+green.value<<2)|+blue.value;
- const image=ctx.createImageData(640,480);let offset=0;
- for(let y=0;y<480;y++){for(let x=0;x<640;x+=1){
-  const square=(((x+phase*2)>>6)^((y+phase)>>6))&1;
-  const rgb=square?c:c^42;
-  image.data[offset++]=((rgb>>4)&3)*85;image.data[offset++]=((rgb>>2)&3)*85;image.data[offset++]=(rgb&3)*85;image.data[offset++]=255;
- }}
- ctx.putImageData(image,0,0);
- const inputs=((~c)&63)|(pause.checked?64:0)|(reverse.checked?128:0);
- document.getElementById('pins').textContent='Switch inputs 7…0: '+inputs.toString(2).padStart(8,'0');
+const colour=n=>`rgb(${((n>>4)&3)*85},${((n>>2)&3)*85},${(n&3)*85})`;
+function sprite(rows,x,y,scale,c){ctx.fillStyle=colour(c);rows.forEach((row,sy)=>[...row].forEach((v,sx)=>{if(v==='1')ctx.fillRect(x+sx*scale,y+sy*scale,scale,scale)}));}
+const columns=[1,2,3,4,4,3,2,1];
+function render(frame){
+ const march=frame>>2,ox=64+(march<64?march:127-march),oy=56+(frame>>7)*8,shot=frame&63;
+ const col=columns[frame>>6],next=columns[((frame>>6)+1)&7],tx=ox+col*64+16;
+ const ship=tx+(shot>=48?Math.sign(next-col)*(shot-48)*4:0),top=oy+320;
+ ctx.fillStyle='#000';ctx.fillRect(0,0,640,480);
+ for(let cy=0;cy<32;cy++)for(let cell=0;cell<40;cell++){
+  const cx=cell&31,h=(cx^(cy<<1)^(cx<<3)^(cy>>1))&31;
+  if((h&7)!==3)continue;
+  const x=cell*16+(h>>2),y=(cy*16+((h^cx)&15)-(frame>>2)+512)&511;
+  if(y<480){ctx.fillStyle=colour(((h>>4)^((frame>>5)&1))?21:1);ctx.fillRect(x,y,1,1);}
+ }
+ ctx.fillStyle=colour(9);ctx.fillRect(48,450,544,1);
+ ctx.fillStyle=colour(52);ctx.fillRect(ship-4,top+32,8,(frame&2)?8:4);
+ if(shot<29){ctx.fillStyle=colour(63);ctx.fillRect(tx-1,oy+312-shot*6,3,10);}
+ sprite(SHIP,ship-16,top,4,15);ctx.fillStyle=colour(63);ctx.fillRect(ship-4,top+8,8,12);
+ for(let row=0;row<3;row++)for(let c=0;c<7;c++){
+  const hit=row===2&&c===col;
+  if(hit&&shot>=29){if(shot<45)sprite(BURSTS[(frame>>1)&1],ox+c*64,oy+row*64,4,(frame&2)?52:60);}
+  else {const rows=ALIENS[row].slice();if(frame&16){rows[6]=FEET[row][0];rows[7]=FEET[row][1];}sprite(rows,ox+c*64,oy+row*64,4,[55,15,28][row]);}
+ }
+ sprite(LOGO[0],32,24,2,63);sprite(LOGO[1],48,24,2,63);
 }
-function tick(t){accum+=Math.min(t-last,100);last=t;let changed=false;
- while(accum>=period){accum-=period;if(!pause.checked){phase=(phase+(reverse.checked?-1:1)+128)&127;changed=true;}}
- if(changed)render();requestAnimationFrame(tick);
-}
-for(const control of [red,green,blue,pause,reverse])control.addEventListener('change',render);
-document.getElementById('reset').onclick=()=>{phase=0;red.value=green.value=blue.value='3';pause.checked=reverse.checked=false;render();};
-render();requestAnimationFrame(tick);
+const start=performance.now();function tick(t){render(Math.floor((t-start)*25175000/420000/1000)&511);requestAnimationFrame(tick);}requestAnimationFrame(tick);
 </script></html>

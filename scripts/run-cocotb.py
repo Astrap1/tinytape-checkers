@@ -12,7 +12,7 @@ if portable.exists():
     os.environ["PATH"] = str(portable) + os.pathsep + os.environ["PATH"]
 runner = get_runner("icarus")
 runner.build(
-    sources=[root / "src/project.v", root / "src/hvsync_generator.v", root / "test/tb.v"],
+    sources=[root / "src/project.v", root / "src/alien_scene.v", root / "src/hvsync_generator.v", root / "test/tb.v"],
     hdl_toplevel="tb", build_dir=root / "build/cocotb", always=True,
     timescale=("1ns", "1ps"),
 )
