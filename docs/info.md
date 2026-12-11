@@ -27,6 +27,8 @@ all bidirectional outputs and output enables are tied low. No audio is used.
 The renderer uses two stages: frame geometry, then pixel coordinates and sprite
 lookup. Colour and both sync signals have a matching two-clock latency. Each
 stage has a full clock period, and colour stays aligned with sync.
+The animation counter has a dedicated asynchronous reset with a two-register
+synchronous release so its gate-level startup state is deterministic.
 
 The historical top name `tt_um_astrap1_tinytape_checkers` is kept so this
 animation can be submitted as a revision of the existing project.

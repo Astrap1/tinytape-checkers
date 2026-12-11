@@ -49,6 +49,7 @@ module checkers_tb;
             $fatal(1,"Reset must restart the complete animation");
         // Exercise the 9-bit counter's natural loop boundary without 512 frames.
         rst_n=1;
+        repeat(3) @(negedge clk); // Allow the dedicated counter reset to release.
         dut.frame_counter=511;
         dut.hvsync_gen.hpos=799;
         dut.hvsync_gen.vpos=524;

@@ -10,9 +10,17 @@ module tt_um_astrap1_tinytape_checkers (
 );
     wire hsync, vsync, video_active;
     wire [9:0] pix_x, pix_y;
+    // Assert reset directly, release it on clock edges. Dedicated reset pins
+    // also avoid reconvergent Q/~Q logic retaining X at gate-level startup.
+    (* async_reg = "true" *) reg [1:0] counter_reset_release;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) counter_reset_release <= 0;
+        else counter_reset_release <= {counter_reset_release[0],1'b1};
+    end
+    wire counter_rst_n = counter_reset_release[1];
     reg [8:0] frame_counter;
-    always @(posedge clk) begin
-        if (!rst_n) frame_counter <= 0;
+    always @(posedge clk or negedge counter_rst_n) begin
+        if (!counter_rst_n) frame_counter <= 0;
         else if (pix_x == 10'd799 && pix_y == 10'd524)
             frame_counter <= frame_counter + 9'd1;
     end
