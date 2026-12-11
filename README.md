@@ -1,8 +1,13 @@
 # TinyTape Checkers
 
 A Tiny Tapeout digital graphics project: a moving checkerboard with six colour
-switches, pause and reverse. The target configuration is the same `ttgf26c`
-GF180 configuration found in Tiffany Heng's workshop reference.
+switches, pause and reverse. Submitted to **Tiny Tapeout GF 26g** on
+11 December 2026, using the GF180 process.
+
+- [Run the submitted Verilog in VGA Playground](https://vga-playground.com/?repo=https%3A%2F%2Fgithub.com%2FAstrap1%2Ftinytape-checkers&ref=5e02838ae1e58f9551023554ae44dd4fbf658a27)
+- [Explore the chip layout in 3D](https://astrap1.github.io/tinytape-checkers/)
+- [Manufacturing submission PR #99](https://github.com/TinyTapeout/tinytapeout-gf-26g/pull/99)
+- [Tiny Tapeout project page](https://app.tinytapeout.com/projects/7763)
 
 - `src/`: synthesizable Verilog and VGA timing.
 - `info.yaml`: submission metadata and pin mapping. Public author: `Astrap1`.
@@ -34,14 +39,26 @@ actual RTL-rendered image to `build/checkerboard.ppm`.
 
 ## Manufacturing status
 
-This design is being prepared at https://github.com/Astrap1/tinytape-checkers.
-It has not been submitted for manufacture.
-The preserved template targets `ttgf26c`; availability and coupon eligibility
-must be confirmed in the submission portal before using that run. Passing RTL
-tests alone does not prove tile fit or manufacturability. The GDS, precheck,
-timing, LVS, documentation and gate-level jobs still need to run successfully
-in the project repository. The user approved publication with author name
-Astrap1. No coupon is stored in this repository.
+The portal confirmed successful submission of hardware revision
+`5e02838ae1e58f9551023554ae44dd4fbf658a27` to **GF 26g**, project **7763**.
+The workshop coupon reserved one tile and one PCB; the displayed submission
+total was **EUR 0**. No coupon value or shipping details are stored here.
+
+[The submitted revision's checks](https://github.com/Astrap1/tinytape-checkers/actions/runs/48706661742)
+passed GDS generation, precheck, gate-level simulation and viewer publication.
+RTL simulation and documentation also passed. The final layout fits one tile,
+has zero reported DRC, LVS, routing and antenna errors, and has positive setup
+and hold slack at the 25.175 MHz pixel clock.
+
+The shuttle repository's independent submission validation and precheck also
+passed. PR #99 is open, awaiting Tiny Tapeout's integration review. This is a
+submitted design, not a claim that physical fabrication or delivery is complete.
+Shipping arrangements remain to be confirmed through the workshop/program.
+
+The official GF template currently uses the `ttgf26c` build-tool reference for
+this GF180 flow; that reference is preserved even though the selected shuttle
+is GF 26g. Later README-only updates do not change the submitted hardware
+revision identified above.
 
 ## Attribution
 
