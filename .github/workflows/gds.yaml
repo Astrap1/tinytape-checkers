@@ -37,6 +37,21 @@ jobs:
       - name: GL test
         uses: TinyTapeout/tt-gds-action/gl_test@ttgf26c
 
+      - name: Capture cell models for failed gate simulation
+        if: failure()
+        run: |
+          mkdir -p build/gl-debug
+          cp /home/runner/pdk/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/primitives.v build/gl-debug/
+          cp /home/runner/pdk/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/gf180mcu_fd_sc_mcu7t5v0.v build/gl-debug/
+          cp test/gate_level_netlist.v build/gl-debug/
+
+      - name: Upload gate simulation diagnostic models
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gatelevel-debug-models
+          path: build/gl-debug/
+
   viewer:
     needs: gds
     runs-on: ubuntu-24.04

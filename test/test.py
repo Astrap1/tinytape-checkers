@@ -10,7 +10,10 @@ async def test_project(dut):
     dut.ui_in.value = 0
     dut.uio_in.value = 0
     dut.rst_n.value = 0
-    cocotb.start_soon(Clock(dut.clk, 40, unit="ns").start())
+    # Functional gate simulation assigns an artificial 1 ns to every gate.
+    # Allow that model to settle; real 25.175 MHz timing is checked separately
+    # with extracted parasitics and the GF180 timing libraries in the GDS flow.
+    cocotb.start_soon(Clock(dut.clk, 100, unit="ns").start())
 
     async def advance(cycles):
         await ClockCycles(dut.clk, cycles, rising=False)
